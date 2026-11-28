@@ -6,7 +6,7 @@ This guide outlines prerequisites, repository setup, and conventions for develop
 
 Development requires the repository's Nix flake and dev shell. The dev shell provides:
 
-- Node.js 24
+- Node.js 26
 - pnpm 12 (the repository pins `pnpm@12.9.0`)
 - dprint, from the systemfsoftware/dprint flake
 
