@@ -8,10 +8,11 @@ Development requires the repository's Nix flake and dev shell. The dev shell pro
 
 - Node.js 24
 - pnpm 12 (the repository pins `pnpm@12.9.0`)
+- dprint, from the systemfsoftware/dprint flake
 
 ## Source Setup
 
-`@systemfsoftware` packages come from npm like any other dependency: package manifests and catalogs name caret ranges and `pnpm-lock.yaml` holds the exact versions. Take newer ones with `pnpm update '@systemfsoftware/*'`. `flake.nix` pins core at a full commit (input `core`) only for its dprint build and its nixpkgs.
+`@systemfsoftware` packages come from npm like any other dependency: package manifests and catalogs name caret ranges and `pnpm-lock.yaml` holds the exact versions. Take newer ones with `pnpm update '@systemfsoftware/*'`. `flake.nix` pins core at a full commit (input `core`) only for its nixpkgs.
 
 To install workspace packages, run:
 
