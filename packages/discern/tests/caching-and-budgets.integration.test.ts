@@ -106,14 +106,14 @@ Feature('Reusing answers without paying twice')
         Given('a blocking policy on top of that handler')(
           'policy',
           (s) =>
-            Effect.succeed(
-              Discern.type(Schema.String).pipe(
-                Discern.when(reviewRisk.above(0.8), () => {
-                  s.counter.bump()
-                  return 'block'
-                }),
-                Discern.orElse(() => 'ship'),
-              ),
+            Schema.String.pipe(
+              Discern.type,
+              Discern.when(reviewRisk.above(0.8), () => {
+                s.counter.bump()
+                return 'block'
+              }),
+              Discern.orElse(() => 'ship'),
+              Effect.succeed,
             ),
         ),
         Given('a cache over one store')('cache', () => Effect.succeed(Discern.Model.store())),

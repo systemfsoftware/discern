@@ -63,14 +63,14 @@ Feature('Recording what the model said and replaying it later')
         Given('a blocking policy on top of that handler')(
           'policy',
           (s) =>
-            Effect.succeed(
-              Discern.type(Schema.String).pipe(
-                Discern.when(risk.above(0.8), (input) => {
-                  s.counter.bump()
-                  return `block:${input}`
-                }),
-                Discern.orElse((input) => `ship:${input}`),
-              ),
+            Schema.String.pipe(
+              Discern.type,
+              Discern.when(risk.above(0.8), input => {
+                s.counter.bump()
+                return `block:${input}`
+              }),
+              Discern.orElse(input => `ship:${input}`),
+              Effect.succeed,
             ),
         ),
         Given('a recording store')('store', () => Effect.succeed(Discern.Model.store())),
@@ -150,7 +150,7 @@ Feature('Recording what the model said and replaying it later')
       Gherkin.Do.pipe(
         Given('a policy asking the question as it was first worded')(
           'policy',
-          () => Effect.succeed(policyOn(beforeRewording)),
+          () => beforeRewording.pipe(policyOn, Effect.succeed),
         ),
         Given('a recording store')('store', () => Effect.succeed(Discern.Model.store())),
         When('a change is reviewed with recording switched on')('verdict', (s) =>

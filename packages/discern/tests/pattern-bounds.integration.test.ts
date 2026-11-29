@@ -166,7 +166,10 @@ Feature('Refusing probability and rating bounds that cannot judge')
       scenario(
         `A policy using a ${bound.name} pattern with an inverted miss bound is refused before the model is asked`,
         Gherkin.Do.pipe(
-          Given('a policy whose only case is that pattern')('policy', () => Effect.succeed(policyOf(bound.build()))),
+          Given('a policy whose only case is that pattern')(
+            'policy',
+            () => bound.build().pipe(policyOf, Effect.succeed),
+          ),
           When('a change is judged')('outcome', (s) => refusedAfterAsking(s.policy('change'))),
           Then('the run is refused naming the bound, and the model is never asked')(({ outcome }, expect) =>
             expect(outcome).toMatchObject({
@@ -184,7 +187,7 @@ Feature('Refusing probability and rating bounds that cannot judge')
         Gherkin.Do.pipe(
           Given('a policy whose only case is a span that ends before it starts')(
             'policy',
-            () => Effect.succeed(policyOf(range.build())),
+            () => range.build().pipe(policyOf, Effect.succeed),
           ),
           When('a change is judged')('outcome', (s) => refusedAfterAsking(s.policy('change'))),
           Then('the run is refused naming both ends of the span, and the model is never asked')(
@@ -250,7 +253,7 @@ Feature('Refusing probability and rating bounds that cannot judge')
         Gherkin.Do.pipe(
           Given('a policy whose only case treats a miss as stricter than a match')(
             'policy',
-            () => Effect.succeed(policyOf(crossed.build())),
+            () => crossed.build().pipe(policyOf, Effect.succeed),
           ),
           When('a change is judged')('outcome', (s) => refusedAfterAsking(s.policy('change'))),
           Then('the run is refused naming the crossed bounds, and the model is never asked')(
@@ -268,14 +271,17 @@ Feature('Refusing probability and rating bounds that cannot judge')
       scenario(
         `A deterministic guard that already matches does not hide ${refused.name} in a later case`,
         Gherkin.Do.pipe(
-          Given('a policy with a matching source-file guard ahead of a refused case')('policy', () =>
-            Effect.succeed(
-              Discern.type(Schema.String).pipe(
+          Given('a policy with a matching source-file guard ahead of a refused case')(
+            'policy',
+            () =>
+              Schema.String.pipe(
+                Discern.type,
                 Discern.when(onlySourceFiles, () => 'guarded'),
                 Discern.when(refused.build(), () => 'refused-case'),
                 Discern.orElse(() => 'fallback'),
+                Effect.succeed,
               ),
-            )),
+          ),
           When('a source file the guard matches is judged')('outcome', (s) => refusedAfterAsking(s.policy('index.ts'))),
           Then('the run is refused all the same, and the model is never asked')(({ outcome }, expect) =>
             expect(outcome).toMatchObject({ outcome: refused.refusal, asked: 0 })
@@ -321,7 +327,7 @@ Feature('Refusing probability and rating bounds that cannot judge')
     scenario(
       'A refused leaf stays refused under not',
       Gherkin.Do.pipe(
-        Given('a negated crossed band')('pattern', () => Effect.succeed(Discern.not(crossedBand))),
+        Given('a negated crossed band')('pattern', () => crossedBand.pipe((band) => Discern.not(band), Effect.succeed)),
         When('the negated pattern is built and its refusals are read')(
           'refusals',
           (s) => Effect.succeed(s.pattern.refusals),

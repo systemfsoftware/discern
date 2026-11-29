@@ -69,10 +69,14 @@ const loop = Discern.Procedure.make({
   description: 'Routes straight back to the registry it belongs to',
   input: Schema.String,
   run: (request) =>
-    Option.match(Option.fromUndefinedOr(MutableRef.get(backToRegistry)), {
-      onNone: () => Effect.die(new Error('the self-routing registry was read before it was built')),
-      onSome: (invoke) => invoke(request),
-    }),
+    backToRegistry.pipe(
+      MutableRef.get,
+      Option.fromUndefinedOr,
+      Option.match({
+        onNone: () => Effect.die(new Error('the self-routing registry was read before it was built')),
+        onSome: invoke => invoke(request),
+      }),
+    ),
 })
 
 const loopRegistry = Discern.Procedure.registry(Schema.String, { loop, find })
@@ -139,8 +143,10 @@ Feature('Nesting registries and bounding how deep routing may recurse')
         When('the request is allowed at most three levels of routing')('refused', (s) =>
           Effect.gen(function*() {
             const model = yield* CountingModel
-            return yield* Effect.flip(
-              withProvider(Discern.Procedure.withMaxDepth(3)(s.registry.invoke('x')), model.model),
+            return yield* s.registry.invoke('x').pipe(
+              Discern.Procedure.withMaxDepth(3),
+              withProvider(model.model),
+              Effect.flip,
             )
           })),
         Then('routing stops at the third level instead of recursing forever')((s, expect) =>

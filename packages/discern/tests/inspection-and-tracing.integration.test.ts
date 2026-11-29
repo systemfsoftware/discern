@@ -52,11 +52,11 @@ Feature('Inspecting a policy before trusting it')
       Gherkin.Do.pipe(
         Given('a policy compiled into an execution plan')(
           'first',
-          () => Effect.succeed(Discern.compile(buildReviewPolicy())),
+          () => buildReviewPolicy().pipe(Discern.compile, Effect.succeed),
         ),
         Given('the same policy compiled a second time')(
           'second',
-          () => Effect.succeed(Discern.compile(buildReviewPolicy())),
+          () => buildReviewPolicy().pipe(Discern.compile, Effect.succeed),
         ),
         Then('both plans are identical, naming the question and the plan fingerprint')((s, expect) =>
           expect({
