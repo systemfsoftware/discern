@@ -1,0 +1,5 @@
+"@systemfsoftware/discern@1.1.5":
+  dir: packages/discern
+  intents:
+    - depend-on-npm-packages
+    - pnpm-versioning
