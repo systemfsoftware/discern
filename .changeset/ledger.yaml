@@ -3,3 +3,7 @@
   intents:
     - depend-on-npm-packages
     - pnpm-versioning
+"@systemfsoftware/discern@2.0.0":
+  dir: packages/discern
+  intents:
+    - require-node-26
